@@ -721,7 +721,8 @@
             <div class="import-section">
                 <h3>Bulk Import</h3>
                 <p>Import cards from a text file with format: <code>word,meaning</code> on each line</p>
-                <input type="file" id="fileInput" accept=".txt,.csv">
+                <!-- broadened accept for better Android compatibility -->
+                <input type="file" id="fileInput" accept=".txt,.csv,text/plain,text/csv,application/vnd.ms-excel,application/octet-stream">
                 <button id="processImportBtn" style="margin-top: 15px;">Process Import</button>
 
                 <hr style="margin:20px 0;border:none;border-top:1px solid var(--border-color)">
@@ -738,8 +739,15 @@
         </div>
     </div>
 
-    <!-- Hidden file input for metadata import -->
-    <input type="file" id="metadataFileInput" accept=".csv" style="display: none;">
+    <!-- Hidden file input for metadata import
+         NOTE: do NOT use display:none. use off-screen positioning so Android pickers handle it correctly -->
+    <input
+        type="file"
+        id="metadataFileInput"
+        accept=".csv,text/csv,application/csv,application/vnd.ms-excel,text/plain,application/octet-stream"
+        style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;"
+        aria-hidden="true"
+    >
 
     <script>
         // Data model and constants
@@ -1798,7 +1806,14 @@
 
         // Handle metadata import button click
         function handleMetadataImport() {
-            document.getElementById('metadataFileInput').click();
+            const input = document.getElementById('metadataFileInput');
+            if (!input) return;
+
+            // Ensure it's not disabled and reset value so change fires even if same file chosen twice
+            input.value = '';
+            // scroll input into view in case some pickers need it (safe because element is off-screen)
+            input.focus();
+            input.click();
         }
 
         // Update language selector based on stored preference
